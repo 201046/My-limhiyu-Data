@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>四月iPhone</title>
+    <style>
+    /* --- 基础重置和全局样式 --- */ * { margin: 0; padding: 0; box-sizing: border-box; } html, body { height: 100%; width: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f8f9fa; user-select: none; -webkit-user-select: none; }
+
+    /* --- 顶部中央组件 --- */
+    .top-center-widget {
+        position: fixed;
+        top: 35px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        z-index: 600;
+    }
+
+    .top-image-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .capsule-selector {
+        height: 25px;
+        width: 78px;
+        background-color: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+        padding: 0 4px;
+    }
+
+    .small-circle-uploader,
+    .standalone-circle-uploader {
+        position: relative;
+        cursor: pointer;
+        border-radius: 50%;
+    }
+
+    .small-circle-uploader {
+        width: 18px;
+        height: 18px;
+    }
+    
+    .standalone-circle-uploader {
+        width: 21px;
+        height: 21px;
+        background-color: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .small-circle-uploader label,
+    .standalone-circle-uploader label {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .small-circle-uploader img,
+    .standalone-circle-uploader img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        background-color: #f0f0f0;
+        transition: transform 0.25s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .small-circle-uploader:hover img,
+    .standalone-circle-uploader:hover img {
+        transform: scale(1.1);
+    }
+
+    .hidden-file-input {
+        display: none;
+    }
+
+    .large-bottom-capsule {
+        display: flex;
+        align-items: center;
+        padding: 0 8px;
+        gap: 8px;
+        width: 240px; 
+        height: 46px;
+        background-color: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 23px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .capsule-inner-circle {
+        position: relative;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    
+    .capsule-inner-circle label {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .capsule-inner-circle img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        background-color: #e9e9e9;
+        display: block;
+    }
+
+    .capsule-inner-circle:hover img {
+        transform: scale(1.08);
+        transition: transform 0.2s ease-out;
+    }
+
+    .capsule-text-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        line-height: 1.2;
+    }
+
+    .editable-text-capsule {
+        font-size: 12px;
+        font-weight: 500;
+        color: #333;
+        cursor: pointer;
+    }
+
+    .date-display-text {
+        font-size: 10px;
+        color: #666;
+        font-weight: 400;
+        margin-top: 1px;
+    }
+
+    .capsule-spacer {
+        flex-grow: 1;
+    }
+
+    .capsule-time-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        flex-shrink: 0;
+        line-height: 1.2;
+        margin-right: 5px;
+    }
+    
+    .time-display-text {
+        font-size: 15px;
+        font-weight: 600;
+        color: #000;
+    }
+
+    .battery-display-text {
+        font-size: 6px;
+        color: #666;
+        font-weight: 400;
+    }
+
+
+    /* --- 右侧整体UI容器 (包含专辑和图标) --- */
+    .right-ui-cluster {
+        position: fixed;
+        right: 30px;
+        top: 55%; 
+        transform: translateY(-60%);
+        display: flex;
+        align-items: flex-start;
+        gap: 30px;
+        z-index: 500;
+    }
+
+    /* --- 左侧组件的垂直总容器 --- */
+    .left-widget-column {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 25px;
+    }
+
+    /* --- 专辑和文字的垂直总容器 --- */
+    .album-widget {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* --- 上方组 (圆形+文本) --- */
+    .album-top-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    /* --- 下方组 (方块+长条) --- */
+    .album-bottom-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-top: 20px; 
+    }
+
+    /* --- 圆形专辑组件 --- */
+    .album-disc-container {
+        position: relative;
+        width: 100px;
+        height: 100px;
+    }
+    
+    .album-label {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .album-art {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        transition: transform 0.3s ease;
+    }
+
+    .album-disc-container:hover .album-art {
+        transform: scale(1.05);
+    }
+    
+    #album-art-input {
+        display: none;
+    }
+    
+    /* --- 可编辑文本样式 --- */
+    .editable-text {
+        font-size: 13px;
+        color: #555;
+        font-weight: 500;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: background-color 0.2s ease;
+    }
+    .editable-text:hover {
+        background-color: rgba(0,0,0,0.05);
+    }
+
+    /* --- 下方两个方形图片选择器 --- */
+    .extra-image-selectors {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .square-selector {
+        width: 40px;
+        height: 40px;
+        position: relative;
+    }
+
+    .square-label {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .square-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 12px; 
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06); 
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .square-selector:hover .square-image {
+        transform: scale(1.08);
+        box-shadow: 0 6px 18px rgba(0, 0, 0.09);
+    }
+
+    .square-image-input {
+        display: none;
+    }
+
+    /* --- 白色发光长条 --- */
+    .glowing-bar {
+        width: 100px;
+        height: 20px;
+        background-color: #ffffff;
+        border-radius: 13px;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.07), 0 0 10px rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+    .glowing-bar:hover {
+        transform: scale(1.03);
+    }
+    #glowing-bar-text {
+        font-size: 10px;
+        color: #666;
+        font-weight: 500;
+    }
+
+
+    /* --- 额外图标组 --- */
+    .extra-icon-group {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        width: 100%;
+    }
+
+
+    /* --- 弹窗 (Modal) 样式 --- */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 4000;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+    }
+    
+    .modal-overlay.visible {
+        display: flex;
+    }
+
+    .modal-content {
+        background-color: #ffffff;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        width: 90%;
+        max-width: 320px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    #modal-input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        outline: none;
+        background-color: #f9f9f9;
+    }
+    #modal-input:focus {
+        border-color: #000;
+        background-color: #fff;
+    }
+    
+    .modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .modal-actions button {
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: opacity 0.2s ease;
+    }
+    .modal-actions button:hover {
+        opacity: 0.85;
+    }
+    
+    #modal-cancel-btn {
+        background-color: #e9e9e9;
+        color: #333;
+    }
+    
+    #modal-confirm-btn {
+        background-color: #000000;
+        color: #ffffff;
+    }
+
+    /* --- 右侧图标工具栏 和 通用图标卡片样式 --- */
+    .right-elements-stack { /* New: Wrapper for stacking icons and new widget */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 25px;
+    }
+
+    .right-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .icon-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        color: #2c2c2c;
+    }
+    
+    .icon-wrapper {
+    width: 48px;
+    height: 48px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+ overflow: hidden; /* 确保图片不会超出圆角 */
+}
+
+.icon-wrapper > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+    .icon-card:hover .icon-wrapper,
+    .nav-item:hover .icon-wrapper {
+        transform: scale(1.08) translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.09);
+    }
+    
+    .icon-card:hover,
+    .nav-item:hover {
+        color: #000;
+    }
+
+    .icon-card span {
+        font-size: 11px;
+        font-weight: 500;
+    }
+    
+    /* --- New: Widget Below Icons --- */
+    .icon-text-widget {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 116px; /* Match width of icon grid above (48*2 + 20) */
+        transform: translateY(25%); /* MODIFIED: Move the component down */
+    }
+
+    .icon-text-widget .editable-text {
+        font-size: 12px;
+        padding: 3px 6px;
+        text-align: center;
+        width: 100%;
+    }
+
+    .widget-divider {
+        border: none;
+        height: 1px;
+        background-color: #e0e0e0;
+        width: 80%;
+        margin: 8px 0;
+    }
+
+    .widget-text-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+    }
+
+    /* --- 底部悬浮导航栏 --- */
+    .bottom-nav {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        width: 90%;
+        max-width: 350px;
+        z-index: 1000;
+    }
+
+    .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        color: #666;
+        transition: color 0.25s ease;
+        flex: 1;
+    }
+    
+    .nav-item span {
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    /* --- 修改：装饰性搜索框 --- */
+    .decorative-search-bar {
+        position: fixed;
+        /* 修改：上移位置 */
+        bottom: 110px;
+        left: 50%;
+        /* 修改：在居中的基础上，整体缩小35% */
+        transform: translateX(-50%) scale(0.65);
+        width: auto;
+        height: 28px;
+        background-color: rgba(229, 229, 234, 0.9);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 16px;
+        gap: 5px;
+        color: #3c3c43;
+        z-index: 999;
+        pointer-events: none;
+    }
+
+    /* 搜索框内SVG图标的样式 */
+    .decorative-search-bar .search-icon-svg {
+        width: 13px;
+        height: 13px;
+        stroke-width: 2.2;
+    }
+    
+    .decorative-search-bar span {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+    }
+    
+    /* --- SVG图标样式 --- */
+    .icon-svg {
+        stroke-width: 1.8;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .icon-wrapper .icon-svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    /* --- 新增: 设置界面样式 --- */
+    #settings-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #ffffff;
+        z-index: 3000;
+        display: none; /* 初始隐藏 */
+        flex-direction: column;
+        transition: opacity 0.3s ease;
+    }
+
+    .settings-header {
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        flex-shrink: 0;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    #settings-back-btn {
+        cursor: pointer;
+        padding: 5px;
+    }
+    
+    .settings-title {
+        font-size: 17px;
+        font-weight: 600;
+        margin: 0 auto;
+        transform: translateX(-12px); /* 居中修正 */
+    }
+
+    .settings-content {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 25px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .settings-group {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .settings-group h3 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #000;
+        padding-bottom: 5px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .settings-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .settings-item label {
+        font-size: 13px;
+        font-weight: 500;
+        color: #333;
+    }
+
+    .settings-input, .settings-select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #000;
+        border-radius: 8px;
+        font-size: 14px;
+        background-color: #fff;
+        -webkit-appearance: none;
+        appearance: none;
+        color: #00;
+    }
+
+    .settings-input:focus, .settings-select:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
+    }
+    
+    .settings-btn, .settings-action-btn {
+        padding: 12px;
+        border: 1px solid #000;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    .settings-btn {
+        background-color: #fff;
+        color: #000;
+    }
+    .settings-btn:hover {
+        background-color: #f5f5f5;
+    }
+    
+    .settings-action-btn {
+        background-color: #000;
+        color: #fff;
+    }
+    .settings-action-btn:hover {
+        opacity: 0.85;
+    }
+    
+    #api-fetch-status {
+        font-size: 12px;
+        color: #ff3b30;
+        display: none; /* 初始隐藏 */
+        text-align: center;
+        margin-top: -5px;
+    }
+
+    .temperature-slider-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    #temperature-slider {
+        flex-grow: 1;
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 2px;
+        background: #000;
+        outline: none;
+        cursor: pointer;
+    }
+    #temperature-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        background: #fff;
+        border: 1px solid #000;
+        border-radius: 50%;
+    }
+    #temperature-slider::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        background: #fff;
+        border: 1px solid #000;
+        border-radius: 50%;
+    }
+    
+    #temperature-value {
+        font-size: 13px;
+        font-weight: 500;
+        min-width: 30px;
+        text-align: right;
+    }
+    
+        .settings-footer {
+        padding: 20px;
+        border-top: 1px solid #e5e5e5;
+        /* 移除 flex 布局，让内部元素恢复块级行为 */
+    }
+
+    /* 将保存按钮的样式调整为与上方按钮一致 */
+    #save-settings-btn {
+        width: 100%; /* 新增：让按钮宽度充满父容器 */
+    }
+/* --- 新增: 美化界面和壁纸弹窗样式 --- */
+#beautify-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #ffffff; /* 白色背景 */
+    z-index: 3500; /* 比设置界面高，确保能覆盖 */
+    display: none; /* 初始隐藏 */
+    flex-direction: column;
+}
+
+.beautify-header {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid #f0f0f0; /* 浅灰色描边 */
+    flex-shrink: 0;
+}
+
+#beautify-back-btn {
+    cursor: pointer;
+    padding: 5px;
+}
+
+.beautify-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #000;
+    margin: 0 auto;
+    transform: translateX(-15px); /* 居中修正 */
+}
+
+.beautify-content {
+    flex-grow: 1;
+    padding: 30px 20px;
+}
+
+.beautify-button {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #000;
+    background-color: #fff;
+    border: 1px solid #000; /* 黑色边框 */
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.beautify-button:hover {
+    background-color: #f5f5f5; /* 悬浮效果 */
+}
+
+/* 壁纸设置弹窗样式 */
+#wallpaper-modal .wallpaper-modal-content {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border: 1px solid #000;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.wallpaper-preview {
+    width: 100%;
+    height: 200px; /* 预览区域高度 */
+    background-color: #f0f0f0; /* 预览区默认背景 */
+    border: 1px dashed #ccc; /* 虚线边框 */
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden; /* 保证图片不超出 */
+}
+
+#wallpaper-preview-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* 保证图片不变形地填满 */
+}
+
+.wallpaper-modal-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.wallpaper-action-btn {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    border: 1px solid #000;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #000;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.wallpaper-action-btn:hover {
+    background-color: #f0f0f0;
+}
+.wallpaper-action-btn.save {
+    background-color: #000;
+    color: #fff;
+}
+.wallpaper-action-btn.save:hover {
+    opacity: 0.8;
+}
+/* --- 新增: 图标设置弹窗样式 --- */
+#icon-settings-modal .icon-modal-content {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    max-height: 85vh; /* 限制最大高度, 防止内容过多超出屏幕 */
+}
+
+.icon-modal-header {
+    text-align: center;
+    flex-shrink: 0;
+}
+.icon-modal-header h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+.icon-modal-header p {
+    font-size: 13px;
+    color: #666;
+}
+
+.icon-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 每行显示4个图标 */
+    gap: 20px 15px; /* 行间距和列间距 */
+    overflow-y: auto; /* 内容超出时可滚动 */
+    padding: 10px;
+    background-color: #fff;
+    border-radius: 12px;
+    border: 1px solid #e5e5e5;
+}
+
+/* 弹窗内克隆的图标样式 */
+.icon-modal-grid .icon-card,
+.icon-modal-grid .nav-item {
+    color: #2c2c2c; /* 统一文字颜色 */
+}
+
+.icon-modal-grid .icon-wrapper {
+    width: 48px;
+    height: 48px;
+    transition: none; /* 移除悬浮动画, 避免卡顿 */
+}
+.icon-modal-grid .icon-card:hover .icon-wrapper,
+.icon-modal-grid .nav-item:hover .icon-wrapper {
+    transform: scale(1.05); /* 保留一个轻微的放大效果 */
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
+}
+
+/* 让弹窗里的图标图片能正常显示 */
+.icon-modal-grid .icon-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit; /* 继承父元素的圆角 */
+}
+
+.icon-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+#icon-modal-cancel-btn, #icon-modal-confirm-btn {
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+#icon-modal-cancel-btn { background-color: #e9e9e9; color: #333; }
+#icon-modal-confirm-btn { background-color: #000; color: #fff; }
+#icon-modal-cancel-btn:hover, #icon-modal-confirm-btn:hover { opacity: 0.85; }
+    </style>
+</head>
+<body>
+<!-- 顶部中央组件 -->
+<div class="top-center-widget">
+    <div class="top-image-bar">
+        <div class="capsule-selector">
+            <div class="small-circle-uploader">
+                <label for="new-circle-input-1"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23f0f0f0'/%3E%3C/svg%3E" id="new-circle-image-1"></label>
+                <input type="file" id="new-circle-input-1" class="hidden-file-input" accept="image/*">
+            </div>
+            <div class="small-circle-uploader">
+                <label for="new-circle-input-2"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23f0f0f0'/%3E%3C/svg%3E" id="new-circle-image-2"></label>
+                <input type="file" id="new-circle-input-2" class="hidden-file-input" accept="image/*">
+            </div>
+            <div class="small-circle-uploader">
+                <label for="new-circle-input-3"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23f0f0f0'/%3E%3C/svg%3E" id="new-circle-image-3"></label>
+                <input type="file" id="new-circle-input-3" class="hidden-file-input" accept="image/*">
+            </div>
+        </div>
+        <div class="standalone-circle-uploader">
+            <label for="new-circle-input-4"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23f0f0f0'/%3E%3C/svg%3E" id="new-circle-image-4"></label>
+            <input type="file" id="new-circle-input-4" class="hidden-file-input" accept="image/*">
+        </div>
+    </div>
+    <div class="large-bottom-capsule">
+        <div class="capsule-inner-circle">
+            <label for="capsule-circle-input"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23e9e9e9'/%3E%3C/svg%3E" id="capsule-circle-image"></label>
+            <input type="file" id="capsule-circle-input" class="hidden-file-input" accept="image/*">
+        </div>
+        <div class="capsule-text-info">
+            <p id="capsule-editable-text" class="editable-text-capsule">请输入文本…</p>
+            <p id="date-display" class="date-display-text"></p>
+        </div>
+        <div class="capsule-spacer"></div>
+        <div class="capsule-time-info">
+            <p id="time-display" class="time-display-text"></p>
+            <p id="battery-display" class="battery-display-text">剩余电量: 52%</p>
+        </div>
+    </div>
+</div>
+
+
+<!-- 右侧UI集群 -->
+<div class="right-ui-cluster">
+    <div class="left-widget-column">
+        <div class="album-widget">
+            <div class="album-top-group">
+                <div class="album-disc-container">
+                    <label for="album-art-input" class="album-label"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23e0e0e0'/%3E%3C/svg%3E" alt="Album Art" class="album-art" id="album-art-image"></label>
+                    <input type="file" id="album-art-input" accept="image/*">
+                </div>
+                <p class="editable-text" id="album-text">请输入文本…</p>
+            </div>
+            <div class="album-bottom-group">
+                <div class="extra-image-selectors">
+                    <div class="square-selector">
+                        <label for="square-image-input-1" class="square-label"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='12' fill='%23f0f0f0'/%3E%3C/svg%3E" alt="Square Image 1" class="square-image" id="square-image-1"></label>
+                        <input type="file" id="square-image-input-1" class="square-image-input" accept="image/*">
+                    </div>
+                    <div class="square-selector">
+                        <label for="square-image-input-2" class="square-label"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='12' fill='%23f0f0f0'/%3E%3C/svg%3E" alt="Square Image 2" class="square-image" id="square-image-2"></label>
+                        <input type="file" id="square-image-input-2" class="square-image-input" accept="image/*">
+                    </div>
+                </div>
+                <div class="glowing-bar" id="glowing-bar-widget">
+                    <p id="glowing-bar-text">请输入文本…</p>
+                </div>
+            </div>
+        </div>
+        <div class="extra-icon-group">
+            <div class="icon-card">
+                <div class="icon-wrapper"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+                <span>论坛</span>
+            </div>
+            <div class="icon-card">
+                <div class="icon-wrapper"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" ry="2"></rect><path d="M9 10h1l1.5 3 2-6 1.5 3H16"></path></svg></div>
+                <span>查手机</span>
+            </div>
+        </div>
+    </div>
+    <!-- New: Wrapper for right-side elements -->
+    <div class="right-elements-stack">
+        <aside class="right-sidebar">
+            <div class="icon-card"><div class="icon-wrapper"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 10h.01M12 10h.01M16 10h.01" stroke-width="2.5"></path></svg></div><span>微信</span></div>
+            <div class="icon-card" id="settings-btn"><div class="icon-wrapper"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2.5M12 19.5v2.5M19.07 4.93l-1.77 1.77M6.7 17.3l-1.77 1.77M22 12h-2.5M4.5 12H2M19.07 19.07l-1.77-1.77M6.7 6.7l-1.77-1.77"></path></svg></div><span>设置</span></div>
+           <div class="icon-card" id="beautify-btn">
+    <div class="icon-wrapper">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.32 0L12 2.69zM12 15a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M12 2.69L6.34 8.35"/></svg>
+    </div>
+    <span>美化</span>
+</div>
+            <div class="icon-card">
+    <div class="icon-wrapper">
+        <svg class="icon-svg" viewBox="0 0 24 24">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+    </div>
+    <span>世界书</span>
+</div>
+        </aside>
+        <!-- New: Text Widget Below Icons -->
+        <div class="icon-text-widget">
+            <p class="editable-text" id="icon-text-widget-line1">请输入文本…</p>
+            <hr class="widget-divider" />
+            <div class="widget-text-group">
+                <p class="editable-text" id="icon-text-widget-line2">请输入文本…</p>
+                <p class="editable-text" id="icon-text-widget-line3">请输入文本…</p>
+                <p class="editable-text" id="icon-text-widget-line4">请输入文本…</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 装饰性搜索框 -->
+<div class="decorative-search-bar">
+    <svg class="icon-svg search-icon-svg" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <span>搜索</span>
+</div>
+
+<!-- 底部悬浮图标 -->
+<nav class="bottom-nav">
+    <div class="nav-item">
+        <div class="icon-wrapper">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M10 13H7v-3h3v3zM17 13h-3v-3h3v3zM13.5 9.5v-3h-3v3h3zM13.5 16.5v-3h-3v3h3z"></path><path d="M4 12C4 7.58 7.58 4 12 4s8 3.58 8 8-3.58 8-8 8-8-3.58-8-8z"></path></svg>
+        </div>
+        <span>游戏</span>
+    </div>
+    <div class="nav-item">
+        <div class="icon-wrapper">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M7 20V4m10 16V4M4 20h6m4 0h6M10 4H4m16 0h-6"></path></svg>
+        </div>
+        <span>字体</span>
+    </div>
+    <div class="nav-item">
+        <div class="icon-wrapper">
+            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 20V10M14 20V4M8 20v-4"></path></svg>
+        </div>
+        <span>未知</span>
+    </div>
+    <div class="nav-item">
+        <div class="icon-wrapper">
+            <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9 10h.01M15 10h.01M8 14s1.5 2 4 2 4-2 4-2"></path></svg>
+        </div>
+        <span>表情包</span>
+    </div>
+</nav>
+
+<!-- 文本编辑弹窗 -->
+<div id="text-modal" class="modal-overlay">
+    <div class="modal-content">
+        <input type="text" id="modal-input" placeholder="输入新文本...">
+        <div class="modal-actions">
+            <button id="modal-cancel-btn">取消</button>
+            <button id="modal-confirm-btn">确认</button>
+        </div>
+    </div>
+</div>
+
+<!-- 新增: 设置界面 -->
+<div id="settings-screen">
+    <div class="settings-header">
+        <div id="settings-back-btn">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M15 18L9 12L15 6" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <span class="settings-title">设置</span>
+    </div>
+    <div class="settings-content">
+        <div class="settings-group">
+            <h3>API 设置</h3>
+            <div class="settings-item">
+                <label for="api-url">API 地址</label>
+                <input type="text" id="api-url" class="settings-input" placeholder="例如: https://api.openai.com/v1">
+            </div>
+            <div class="settings-item">
+                <label for="api-key">密钥 (Key)</label>
+                <input type="password" id="api-key" class="settings-input" placeholder="sk-...">
+            </div>
+            <div class="settings-item">
+                <label for="api-model">模型</label>
+                <select id="api-model" class="settings-select"></select>
+                <button id="fetch-models-btn" class="settings-btn">拉取模型</button>
+                <p id="api-fetch-status">拉取失败, 请检查地址和密钥是否正确。</p>
+            </div>
+             <div class="settings-item">
+                <label for="temperature-slider">温度 (Temperature)</label>
+                <div class="temperature-slider-container">
+                    <input type="range" id="temperature-slider" min="0" max="1" step="0.1" class="settings-slider">
+                    <span id="temperature-value">0.7</span>
+                </div>
+            </div>
+            <!-- 新增：预设管理 -->
+            <div class="settings-item">
+                <label>预设管理</label>
+                <button id="manage-presets-btn" class="settings-btn">管理 API 预设</button>
+            </div>
+        </div>
+        <div class="settings-group">
+            <h3>数据管理</h3>
+            <div class="settings-item">
+                <button id="import-data-btn" class="settings-btn">导入数据</button>
+                <input type="file" id="import-file-input" class="hidden-file-input" accept=".json">
+            </div>
+                        <div class="settings-item">
+                <button id="export-data-btn" class="settings-btn">导出数据</button>
+                <!-- 新增：初始化按钮 -->
+                <button id="reset-data-btn" class="settings-btn" style="margin-top: 10px; color: #ff3b30; border-color: #ff3b30;">初始化所有内容</button>
+            </div>           
+        </div>
+    </div>
+    <div class="settings-footer">
+        <button id="save-settings-btn" class="settings-action-btn">          保存设置          </button>
+    </div>
+</div>
+
+<!-- 预设菜单弹窗 -->
+<div id="preset-menu-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 style="text-align: center;">预设管理</h3>
+        <button id="btn-open-save-preset" class="settings-btn">保存当前预设</button>
+        <button id="btn-open-select-preset" class="settings-btn">选择预设</button>
+        <button id="btn-open-delete-preset" class="settings-btn" style="color: #ff3b30; border-color: #ff3b30;">删除预设</button>
+        <button id="btn-close-preset-menu" class="settings-btn" style="background-color: #f2f2f7; border: none;">关闭</button>
+    </div>
+</div>
+
+<!-- 保存预设名称弹窗 -->
+<div id="preset-save-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 style="text-align: center;">保存预设</h3>
+        <input type="text" id="preset-name-input" class="settings-input" placeholder="输入预设名称">
+        <div class="modal-actions">
+            <button id="btn-cancel-save-preset">取消</button>
+            <button id="btn-confirm-save-preset">确认</button>
+        </div>
+    </div>
+</div>
+
+<!-- 预设列表弹窗 (用于选择和删除) -->
+<div id="preset-list-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 id="preset-list-title" style="text-align: center;">选择预设</h3>
+        <div id="preset-list-container" style="max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+            <!-- 动态生成列表项 -->
+        </div>
+        <button id="btn-close-preset-list" class="settings-btn" style="background-color: #f2f2f7; border: none;">取消</button>
+    </div>
+</div>
+
+<!-- 初始化确认弹窗 -->
+<div id="reset-confirm-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 style="text-align: center; color: #ff3b30;">⚠️ 警告</h3>
+        <p style="text-align: center; font-size: 14px;">确定要“初始化所有内容”吗？<br>此操作将清空所有数据且无法撤销！</p>
+        <p style="text-align: center; font-size: 13px; color: #666; margin-bottom: 5px;">请在下方输入：<br><strong>我确定初始化所有内容</strong></p>
+        <input type="text" id="reset-verify-input" class="settings-input" placeholder="在此输入确认文本">
+        <div class="modal-actions">
+            <button id="btn-cancel-reset">取消</button>
+            <button id="btn-confirm-reset" style="background-color: #ff3b30; color: white;">确定</button>
+        </div>
+    </div>
+</div>
+<!-- 新增: 美化界面 -->
+<div id="beautify-screen" style="display: none;">
+    <div class="beautify-header">
+        <div id="beautify-back-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="21" viewBox="0 0 12 21"><path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10.5 19.5L2 10.5 10.5 1.5"/></svg>
+        </div>
+        <span class="beautify-title">美化</span>
+    </div>
+    <div class="beautify-content">
+        <button id="wallpaper-settings-btn" class="beautify-button">主屏幕壁纸设置</button>
+         <button id="icon-settings-btn" class="beautify-button" style="margin-top: 15px;">主屏幕图标设置</button>
+</div>
+    </div>
+</div>
+
+<!-- 新增: 壁纸设置弹窗 -->
+<div id="wallpaper-modal" class="modal-overlay">
+    <div class="wallpaper-modal-content">
+        <div class="wallpaper-preview">
+            <img id="wallpaper-preview-image" src="" alt="壁纸预览">
+        </div>
+        <div class="wallpaper-modal-actions">
+            <label for="wallpaper-input" class="wallpaper-action-btn">选择图片</label>
+            <input type="file" id="wallpaper-input" accept="image/*" style="display: none;">
+            <button id="save-wallpaper-btn" class="wallpaper-action-btn save">保存设置</button>
+        </div>
+    </div>
+</div>
+<!-- 放在壁纸弹窗的后面 (大约在第1597行之后) -->
+
+<!-- 新增: 图标设置弹窗 -->
+<div id="icon-settings-modal" class="modal-overlay">
+    <div class="icon-modal-content">
+        <div class="icon-modal-header">
+            <h3>主屏幕图标设置</h3>
+            <p>点击下方任意图标进行更换</p>
+        </div>
+        <div id="icon-modal-grid" class="icon-modal-grid">
+            <!-- JS会自动将主屏幕的图标克隆到这里 -->
+        </div>
+        <div class="icon-modal-actions">
+            <button id="icon-modal-cancel-btn">取消</button>
+            <button id="icon-modal-confirm-btn">确认</button>
+        </div>
+    </div>
+</div>
+<!-- JavaScript脚本 -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+        // === 数据持久化功能 (最终修复版) ===
+function saveData(key, data) {
+    // 如果数据是对象或数组,转为JSON字符串；否则直接存为字符串。
+    if (typeof data === 'object' && data !== null) {
+        localStorage.setItem(key, JSON.stringify(data));
+    } else {
+        localStorage.setItem(key, data);
+    }
+}
+
+function loadData(key) {
+    const data = localStorage.getItem(key);
+    if (data === null) {
+        return null;
+    }
+    // 尝试解析JSON。如果失败,说明它本来就是个普通字符串,直接返回。
+    try {
+        // 只有看起来像JSON的数据才尝试解析
+        if ((data.startsWith('{') && data.endsWith('}')) || (data.startsWith('[') && data.endsWith(']'))) {
+            return JSON.parse(data);
+        }
+        // 对于非JSON格式的字符串(如图片Base64),直接返回
+        return data;
+    } catch (e) {
+        // 如果解析出错,也直接返回原始数据
+        return data;
+    }
+}
+    
+    function loadData(key) {
+        const data = localStorage.getItem(key);
+        if (data === null) {
+            return null;
+        }
+        // 修复: 尝试解析JSON, 如果失败 (说明它本来就是个普通字符串), 就直接返回原始字符串
+        try {
+            return JSON.parse(data);
+        } catch (e) {
+            return data;
+        }
+    }
+
+    // === 图片上传功能 ===
+    function setupImageUpload(inputId, imageId, storageKey) {
+        const inputElement = document.getElementById(inputId);
+        const imageElement = document.getElementById(imageId);
+        if (!inputElement || !imageElement) return;
+        
+        // 加载已保存的图片
+        const savedImage = loadData(storageKey);
+        if (savedImage) {
+            imageElement.src = savedImage;
+        }
+        
+        inputElement.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imageElement.src = e.target.result;
+                    saveData(storageKey, e.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // === 图片上传调用 ===
+    setupImageUpload('album-art-input', 'album-art-image', 'albumArt');
+    setupImageUpload('square-image-input-1', 'square-image-1', 'squareImage1');
+    setupImageUpload('square-image-input-2', 'square-image-2', 'squareImage2');
+    setupImageUpload('new-circle-input-1', 'new-circle-image-1', 'newCircle1');
+    setupImageUpload('new-circle-input-2', 'new-circle-image-2', 'newCircle2');
+    setupImageUpload('new-circle-input-3', 'new-circle-image-3', 'newCircle3');
+    setupImageUpload('new-circle-input-4', 'new-circle-image-4', 'newCircle4');
+    setupImageUpload('capsule-circle-input', 'capsule-circle-image', 'capsuleCircle');
+
+    // === 文本编辑弹窗功能 ===
+    const textModal = document.getElementById('text-modal');
+    const modalInput = document.getElementById('modal-input');
+    const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+    const modalCancelBtn = document.getElementById('modal-cancel-btn');
+    let currentEditingElement = null;
+    
+    function openModal(targetElement, defaultPlaceholder) {
+        currentEditingElement = targetElement;
+        const currentText = targetElement.textContent;
+        if (currentText !== defaultPlaceholder) {
+            modalInput.value = currentText;
+        } else {
+            modalInput.value = '';
+        }
+        textModal.classList.add('visible');
+        modalInput.focus();
+    }
+    
+    function closeModal() {
+        textModal.classList.remove('visible');
+        currentEditingElement = null;
+    }
+
+    // 文本编辑事件监听
+    document.getElementById('album-text').addEventListener('click', function() {
+        openModal(this, '请输入文本…');
+    });
+    document.getElementById('glowing-bar-widget').addEventListener('click', function() {
+        const textElement = document.getElementById('glowing-bar-text');
+        openModal(textElement, '请输入文本…');
+    });
+    document.getElementById('capsule-editable-text').addEventListener('click', function() {
+        openModal(this, '请输入文本…');
+    });
+
+    const newWidgetTextIds = [
+        'icon-text-widget-line1', 'icon-text-widget-line2', 
+        'icon-text-widget-line3', 'icon-text-widget-line4'
+    ];
+    newWidgetTextIds.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+            element.addEventListener('click', function() {
+                openModal(this, '请输入文本…');
+            });
+        }
+    });
+
+    modalConfirmBtn.addEventListener('click', function() {
+        if (currentEditingElement) {
+            const newText = modalInput.value.trim();
+            const placeholder = '请输入文本…';
+            const final_text = newText === '' ? placeholder : newText;
+            currentEditingElement.textContent = final_text;
+            saveData(currentEditingElement.id, final_text);
+        }
+        closeModal();
+    });
+    
+    modalCancelBtn.addEventListener('click', closeModal);
+    textModal.addEventListener('click', function(event) {
+        if (event.target === textModal) {
+            closeModal();
+        }
+    });
+
+    // === 时间更新功能 ===
+    const dateDisplay = document.getElementById('date-display');
+    const timeDisplay = document.getElementById('time-display');
+    
+    function updateDateTime() {
+        const now = new Date();
+        const utcOffset = now.getTimezoneOffset() * 60000;
+        const beijingTime = new Date(now.getTime() + utcOffset + (3600000 * 8));
+        const month = beijingTime.getMonth() + 1;
+        const date = beijingTime.getDate();
+        const day = beijingTime.getDay();
+        const daysOfWeek = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        dateDisplay.textContent = `${month}月${date}日 ${daysOfWeek[day]}`;
+        const hours = String(beijingTime.getHours()).padStart(2, '0');
+        const minutes = String(beijingTime.getMinutes()).padStart(2, '0');
+        timeDisplay.textContent = `${hours}:${minutes}`;
+    }
+
+    // === 文本数据恢复 ===
+    updateDateTime();
+    
+    const editableElements = [
+        'album-text', 'glowing-bar-text', 'capsule-editable-text',
+        'icon-text-widget-line1', 'icon-text-widget-line2', 
+        'icon-text-widget-line3', 'icon-text-widget-line4'
+    ];
+    
+    editableElements.forEach(id => {
+        const element = document.getElementById(id);
+        const savedText = loadData(id);
+        if (savedText && savedText !== '请输入文本…') {
+            element.textContent = savedText;
+        }
+    });
+    
+    setInterval(updateDateTime, 1000);
+
+    // --- 新增: 设置界面功能 ---
+    const settingsScreen = document.getElementById('settings-screen');
+    const settingsBtn = document.getElementById('settings-btn');
+    const backBtn = document.getElementById('settings-back-btn');
+
+    const apiUrlInput = document.getElementById('api-url');
+    const apiKeyInput = document.getElementById('api-key');
+    const apiModelSelect = document.getElementById('api-model');
+    const fetchModelsBtn = document.getElementById('fetch-models-btn');
+    const apiFetchStatus = document.getElementById('api-fetch-status');
+    const tempSlider = document.getElementById('temperature-slider');
+    const tempValue = document.getElementById('temperature-value');
+
+    const importDataBtn = document.getElementById('import-data-btn');
+    const importFileInput = document.getElementById('import-file-input');
+    const exportDataBtn = document.getElementById('export-data-btn');
+    const saveSettingsBtn = document.getElementById('save-settings-btn');
+    
+    // 打开/关闭设置界面
+    settingsBtn.addEventListener('click', () => {
+    loadSettings();
+        settingsScreen.style.display = 'flex';
+    });
+
+    backBtn.addEventListener('click', () => {
+        settingsScreen.style.display = 'none';
+    });
+    
+    // 拉取模型
+    fetchModelsBtn.addEventListener('click', async () => {
+        const url = apiUrlInput.value.trim();
+        const key = apiKeyInput.value.trim();
+        if (!url || !key) {
+            alert('请先填写API地址和密钥');
+            return;
+        }
+
+        // 规范化URL, 确保以 /v1/models 结尾
+        const fetchUrl = (url.endsWith('/v1') ? url : url.replace(/\/$/, '')) + '/models';
+        
+        apiFetchStatus.style.display = 'none';
+        fetchModelsBtn.textContent = '正在拉取...';
+        fetchModelsBtn.disabled = true;
+
+        try {
+            const response = await fetch(fetchUrl, {
+                headers: { 'Authorization': `Bearer ${key}` }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const models = data.data || [];
+            
+            apiModelSelect.innerHTML = ''; // 清空选项
+            models.forEach(model => {
+                const option = document.createElement('option');
+                option.value = model.id;
+                option.textContent = model.id;
+                apiModelSelect.appendChild(option);
+            });
+
+            // 尝试选中已保存的模型
+            const savedSettings = loadData('apiSettings');
+            if (savedSettings && savedSettings.model) {
+                apiModelSelect.value = savedSettings.model;
+            }
+
+        } catch (error) {
+            console.error('Fetch models failed:', error);
+            apiFetchStatus.style.display = 'block';
+        } finally {
+            fetchModelsBtn.textContent = '拉取模型';
+            fetchModelsBtn.disabled = false;
+        }
+    });
+
+    // 温度滑块
+    tempSlider.addEventListener('input', () => {
+        tempValue.textContent = tempSlider.value;
+    });
+
+    // ==================== 全新的保存设置功能 ====================
+// 这段代码确保只有点击按钮时才会保存
+
+// 1. 先找到那个“保存设置”的按钮
+const saveButton = document.getElementById('save-settings-btn');
+
+// 2. 定义一个函数，专门用来执行“保存”这个动作
+function saveAllSettingsNow() {
+    console.log('“保存设置”按钮被点击，开始保存...'); // 在控制台打印日志，方便调试
+
+    // a. 创建一个空的对象，用来存放所有设置项
+    const settingsToSave = {
+        url: document.getElementById('api-url').value.trim(),
+        key: document.getElementById('api-key').value.trim(),
+        model: document.getElementById('api-model').value,
+        temperature: document.getElementById('temperature-slider').value
+    };
+
+    // b. 使用你已经写好的 saveData 函数，将这个对象完整地存入 localStorage
+    //    这里的 'apiSettings' 是存储的名字，所有设置都打包在它里面
+    saveData('apiSettings', settingsToSave);
+
+    // c. 弹出提示，告诉用户操作成功
+    alert('设置已成功保存！');
+
+    console.log('保存完成, 保存的内容是:', settingsToSave); // 在控制台打印保存的内容
+}
+
+// 3. 将“保存”这个动作和“点击按钮”这个行为绑定起来
+//    只有当 saveButton 被 'click' (点击) 时，才会去调用 saveAllSettingsNow 函数
+if (saveButton) {
+    saveButton.addEventListener('click', saveAllSettingsNow);
+}
+
+    // 加载已保存的设置
+    function loadSettings() {
+        const savedSettings = loadData('apiSettings');
+        if (savedSettings) {
+            apiUrlInput.value = savedSettings.url || '';
+            apiKeyInput.value = savedSettings.key || '';
+            // 模型需要先拉取才能设置, 这里可以先创建一个占位选项
+            if (savedSettings.model) {
+                const option = document.createElement('option');
+                option.value = savedSettings.model;
+                option.textContent = savedSettings.model;
+                apiModelSelect.innerHTML = '';
+                apiModelSelect.appendChild(option);
+                apiModelSelect.value = savedSettings.model;
+            }
+            tempSlider.value = savedSettings.temperature || 0.7;
+            tempValue.textContent = savedSettings.temperature || 0.7;
+        }
+    }
+
+    // 导出数据
+    exportDataBtn.addEventListener('click', () => {
+        const allData = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            allData[key] = loadData(key);
+        }
+        const jsonString = JSON.stringify(allData, null, 2);
+        const blob = new Blob([jsonString], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '四月phone-数据.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    });
+
+    // 导入数据
+    importDataBtn.addEventListener('click', () => {
+        importFileInput.click();
+    });
+
+    importFileInput.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const importedData = JSON.parse(e.target.result);
+                for (const key in importedData) {
+                    if (Object.prototype.hasOwnProperty.call(importedData, key)) {
+                        saveData(key, importedData[key]);
+                    }
+                }
+                alert('数据导入成功！请刷新页面以应用更改。');
+                // 清空文件输入, 否则再次选择相同文件不会触发change事件
+                importFileInput.value = '';
+                window.location.reload();
+            } catch (error) {
+                alert('导入失败！请确保文件是正确的JSON格式。');
+                console.error('Import failed:', error);
+            }
+        };
+        reader.readAsText(file);
+    });
+        // === 初始化/重置所有内容功能 ===
+    const resetDataBtn = document.getElementById('reset-data-btn');
+    const resetModal = document.getElementById('reset-confirm-modal');
+    const resetVerifyInput = document.getElementById('reset-verify-input');
+    const btnCancelReset = document.getElementById('btn-cancel-reset');
+    const btnConfirmReset = document.getElementById('btn-confirm-reset');
+
+    // 点击按钮显示弹窗
+    resetDataBtn.addEventListener('click', () => {
+        resetVerifyInput.value = ''; // 清空输入框
+        resetModal.classList.add('visible');
+    });
+
+    // 取消按钮
+    btnCancelReset.addEventListener('click', () => {
+        resetModal.classList.remove('visible');
+    });
+
+    // 确定按钮
+    btnConfirmReset.addEventListener('click', () => {
+        const inputText = resetVerifyInput.value;
+        if (inputText === '我确定初始化所有内容') {
+            // 执行清空操作
+            localStorage.clear();
+            alert('所有内容已初始化，页面即将刷新。');
+            window.location.reload();
+        } else {
+            alert('输入内容不正确，操作已取消。');
+        }
+    });
+    // === 预设管理功能 ===
+    const managePresetsBtn = document.getElementById('manage-presets-btn');
+    const presetMenuModal = document.getElementById('preset-menu-modal');
+    const btnOpenSavePreset = document.getElementById('btn-open-save-preset');
+    const btnOpenSelectPreset = document.getElementById('btn-open-select-preset');
+    const btnOpenDeletePreset = document.getElementById('btn-open-delete-preset');
+    const btnClosePresetMenu = document.getElementById('btn-close-preset-menu');
+
+    const presetSaveModal = document.getElementById('preset-save-modal');
+    const presetNameInput = document.getElementById('preset-name-input');
+    const btnCancelSavePreset = document.getElementById('btn-cancel-save-preset');
+    const btnConfirmSavePreset = document.getElementById('btn-confirm-save-preset');
+
+    const presetListModal = document.getElementById('preset-list-modal');
+    const presetListTitle = document.getElementById('preset-list-title');
+    const presetListContainer = document.getElementById('preset-list-container');
+    const btnClosePresetList = document.getElementById('btn-close-preset-list');
+
+    let presetListMode = 'select'; // 'select' or 'delete'
+
+    // 打开主菜单
+    managePresetsBtn.addEventListener('click', () => {
+        presetMenuModal.classList.add('visible');
+    });
+    btnClosePresetMenu.addEventListener('click', () => {
+        presetMenuModal.classList.remove('visible');
+    });
+
+    // 打开保存弹窗
+    btnOpenSavePreset.addEventListener('click', () => {
+        presetMenuModal.classList.remove('visible');
+        presetNameInput.value = '';
+        presetSaveModal.classList.add('visible');
+    });
+    btnCancelSavePreset.addEventListener('click', () => {
+        presetSaveModal.classList.remove('visible');
+        presetMenuModal.classList.add('visible'); // 返回上一级
+    });
+
+    // 确认保存
+    btnConfirmSavePreset.addEventListener('click', () => {
+        const name = presetNameInput.value.trim();
+        if (!name) {
+            alert('请输入预设名称');
+            return;
+        }
+        const url = apiUrlInput.value.trim();
+        const key = apiKeyInput.value.trim();
+        
+        if (!url || !key) {
+            alert('请先在上方填写API地址和密钥');
+            return;
+        }
+
+        const presets = loadData('apiPresets') || [];
+        // 检查重名
+        const existingIndex = presets.findIndex(p => p.name === name);
+        if (existingIndex !== -1) {
+            if(!confirm('预设名称已存在，是否覆盖？')) return;
+            presets[existingIndex] = { name, url, key };
+        } else {
+            presets.push({ name, url, key });
+        }
+        
+        saveData('apiPresets', presets);
+        presetSaveModal.classList.remove('visible');
+        alert('预设保存成功');
+    });
+
+    // 渲染列表
+    function renderPresets(mode) {
+        presetListContainer.innerHTML = '';
+        const presets = loadData('apiPresets') || [];
+        
+        if (presets.length === 0) {
+            presetListContainer.innerHTML = '<p style="text-align:center; color:#999;">暂无预设</p>';
+            return;
+        }
+
+        presets.forEach((preset, index) => {
+            const item = document.createElement('div');
+            item.style.padding = '10px';
+            item.style.border = '1px solid #eee';
+            item.style.borderRadius = '8px';
+            item.style.cursor = 'pointer';
+            item.style.display = 'flex';
+            item.style.justifyContent = 'space-between';
+            item.style.alignItems = 'center';
+            
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = preset.name;
+            nameSpan.style.fontWeight = '500';
+            
+            item.appendChild(nameSpan);
+
+            if (mode === 'delete') {
+                const delIcon = document.createElement('span');
+                delIcon.innerHTML = '&#10005;'; // X icon
+                delIcon.style.color = 'red';
+                item.appendChild(delIcon);
+                
+                item.addEventListener('click', () => {
+                    if(confirm(`确定要删除预设 "${preset.name}" 吗？`)) {
+                        presets.splice(index, 1);
+                        saveData('apiPresets', presets);
+                        renderPresets('delete'); // 重新渲染
+                    }
+                });
+            } else {
+                // Select mode
+                item.addEventListener('click', () => {
+                    apiUrlInput.value = preset.url;
+                    apiKeyInput.value = preset.key;
+                    presetListModal.classList.remove('visible');
+                    alert(`已加载预设: ${preset.name}`);
+                });
+            }
+            
+            presetListContainer.appendChild(item);
+        });
+    }
+
+    // 打开选择列表
+    btnOpenSelectPreset.addEventListener('click', () => {
+        presetMenuModal.classList.remove('visible');
+        presetListMode = 'select';
+        presetListTitle.textContent = '选择预设';
+        renderPresets('select');
+        presetListModal.classList.add('visible');
+    });
+
+    // 打开删除列表
+    btnOpenDeletePreset.addEventListener('click', () => {
+        presetMenuModal.classList.remove('visible');
+        presetListMode = 'delete';
+        presetListTitle.textContent = '删除预设';
+        renderPresets('delete');
+        presetListModal.classList.add('visible');
+    });
+
+    btnClosePresetList.addEventListener('click', () => {
+        presetListModal.classList.remove('visible');
+        presetMenuModal.classList.add('visible'); // Return to menu
+    });
+    // === 新增: 美化界面和壁纸设置功能 ===
+
+    // 1. 获取所有需要操作的元素
+    const beautifyBtn = document.getElementById('beautify-btn');
+    const beautifyScreen = document.getElementById('beautify-screen');
+    const beautifyBackBtn = document.getElementById('beautify-back-btn');
+    
+    const wallpaperSettingsBtn = document.getElementById('wallpaper-settings-btn');
+    const wallpaperModal = document.getElementById('wallpaper-modal');
+    
+    const wallpaperInput = document.getElementById('wallpaper-input');
+    const previewImage = document.getElementById('wallpaper-preview-image');
+    const saveWallpaperBtn = document.getElementById('save-wallpaper-btn');
+    
+    let selectedWallpaper = null; // 用于暂存选择的图片数据
+
+    // 2. 打开和关闭“美化”界面
+    beautifyBtn.addEventListener('click', () => {
+        beautifyScreen.style.display = 'flex';
+    });
+
+    beautifyBackBtn.addEventListener('click', () => {
+        beautifyScreen.style.display = 'none';
+    });
+
+    // 3. 打开壁纸设置弹窗
+    wallpaperSettingsBtn.addEventListener('click', () => {
+        wallpaperModal.classList.add('visible');
+    });
+
+    // 4. 点击弹窗外部区域关闭弹窗
+    wallpaperModal.addEventListener('click', function(event) {
+        if (event.target === wallpaperModal) {
+            wallpaperModal.classList.remove('visible');
+        }
+    });
+
+    // 5. 监听图片选择
+    wallpaperInput.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedWallpaper = e.target.result; // 暂存图片Base64数据
+                previewImage.src = selectedWallpaper; // 显示在预览区
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // 6. 保存壁纸设置
+    saveWallpaperBtn.addEventListener('click', () => {
+    if (previewImage.src && previewImage.src !== window.location.href) { // 使用更可靠的判断
+        const wallpaperToSave = previewImage.src; // 从预览图片获取数据
+        // 设置主界面的背景
+        document.body.style.backgroundImage = `url(${wallpaperToSave})`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundRepeat = 'no-repeat';
+
+        // 将壁纸数据保存到localStorage，以便刷新后也能保留
+        saveData('mainWallpaper', wallpaperToSave); // 保存正确的数据
+        
+        alert('壁纸设置成功！');
+        wallpaperModal.classList.remove('visible'); // 关闭弹窗
+      } else {
+        alert('请先选择一张图片！');
+    }
+});
+
+    // 7. 页面加载时，检查并应用已保存的壁纸
+    const savedWallpaper = loadData('mainWallpaper');
+    if (savedWallpaper) {
+        document.body.style.backgroundImage = `url(${savedWallpaper})`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundRepeat = 'no-repeat';
+    }
+   // === 新增: 图标设置功能 ===
+const iconSettingsBtn = document.getElementById('icon-settings-btn');
+const iconModal = document.getElementById('icon-settings-modal');
+const iconModalGrid = document.getElementById('icon-modal-grid');
+const iconModalCancelBtn = document.getElementById('icon-modal-cancel-btn');
+const iconModalConfirmBtn = document.getElementById('icon-modal-confirm-btn');
+
+// 用于存储临时的图标更改
+let tempIconChanges = {};
+
+// 1. 打开图标设置弹窗
+iconSettingsBtn.addEventListener('click', () => {
+    populateIconModal();
+    iconModal.classList.add('visible');
+});
+
+// 2. 关闭弹窗
+iconModalCancelBtn.addEventListener('click', () => {
+    iconModal.classList.remove('visible');
+});
+iconModal.addEventListener('click', (e) => {
+    if (e.target === iconModal) {
+        iconModal.classList.remove('visible');
+    }
+});
+
+// 3. 填充弹窗内容 (核心功能)
+function populateIconModal() {
+    iconModalGrid.innerHTML = ''; // 清空旧内容
+    tempIconChanges = {}; // 重置临时更改
+
+    // 定义所有需要克隆的图标选择器
+    const iconSelectors = '.right-sidebar .icon-card, .extra-icon-group .icon-card, .bottom-nav .nav-item';
+    const allIcons = document.querySelectorAll(iconSelectors);
+
+    allIcons.forEach((originalIcon, index) => {
+        const clone = originalIcon.cloneNode(true);
+        const originalId = originalIcon.id || `icon-id-${index}`;
+        if (!originalIcon.id) originalIcon.id = originalId; // 确保原图标有ID
+        
+        clone.dataset.originalId = originalId; // 在克隆体上存储原图标的ID
+
+        const iconWrapper = clone.querySelector('.icon-wrapper');
+        
+        // 为克隆的图标添加点击事件, 用于选择图片
+        iconWrapper.addEventListener('click', () => {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.style.display = 'none';
+            
+            fileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const imageData = event.target.result;
+                    // 在弹窗内预览
+                    iconWrapper.innerHTML = `<img src="${imageData}" alt="icon preview">`;
+                    // 暂存这个更改
+                    tempIconChanges[originalId] = imageData;
+                };
+                reader.readAsDataURL(file);
+            };
+            
+            fileInput.click();
+        });
+
+        iconModalGrid.appendChild(clone);
+    });
+}
+
+// 4. 确认按钮: 应用更改
+iconModalConfirmBtn.addEventListener('click', () => {
+    for (const id in tempIconChanges) {
+        const originalIcon = document.getElementById(id);
+        if (originalIcon) {
+            const iconWrapper = originalIcon.querySelector('.icon-wrapper');
+            const imageData = tempIconChanges[id];
+            
+            // 应用到主屏幕
+            iconWrapper.innerHTML = `<img src="${imageData}" alt="custom icon">`;
+            
+            // 保存到localStorage
+            saveData(`custom-icon-${id}`, imageData);
+        }
+    }
+    iconModal.classList.remove('visible');
+    if (Object.keys(tempIconChanges).length > 0) {
+       alert('图标已应用！');
+    }
+});
+
+// 5. 页面加载时, 检查并应用已保存的自定义图标
+function loadCustomIcons() {
+    const iconSelectors = '.right-sidebar .icon-card, .extra-icon-group .icon-card, .bottom-nav .nav-item';
+    const allIcons = document.querySelectorAll(iconSelectors);
+    allIcons.forEach((icon, index) => {
+        const iconId = icon.id || `icon-id-${index}`;
+        if (!icon.id) icon.id = iconId;
+
+        const savedIcon = loadData(`custom-icon-${iconId}`);
+        if (savedIcon) {
+            const iconWrapper = icon.querySelector('.icon-wrapper');
+            iconWrapper.innerHTML = `<img src="${savedIcon}" alt="custom icon">`;
+        }
+    });
+}
+
+// 在页面加载时调用
+loadCustomIcons();
+
+    // 页面加载时执行
+    loadSettings();
+});
+
+  </script>
+
+</body>
+</html>
